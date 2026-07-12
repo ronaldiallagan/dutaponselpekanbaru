@@ -60,13 +60,24 @@
   .logo .mark{width:38px; height:38px; border-radius:10px; background:linear-gradient(135deg,var(--cyan),var(--cyan-dark)); display:flex; align-items:center; justify-content:center; color:#fff; font-weight:700;}
   .logo small{display:block; font-family:'Inter'; font-weight:500; font-size:10.5px; color:var(--muted); letter-spacing:.06em;}
   .searchbox{flex:1; display:flex; align-items:center; background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:0 14px; height:44px;}
+  .search-wrap{position:relative; flex:1;}
+  .search-wrap .searchbox{width:100%;}
+  .search-suggestions{position:absolute; top:calc(100% + 8px); left:0; right:0; z-index:70; background:var(--surface); border:1px solid var(--border); border-radius:12px; box-shadow:0 14px 28px rgba(18,35,63,.16); overflow:hidden; display:none;}
+  .search-suggestions.open{display:block;}
+  .search-suggestion{display:flex; align-items:center; gap:10px; width:100%; padding:11px 14px; text-align:left; border-bottom:1px solid var(--border); font-size:13px;}
+  .search-suggestion:last-child{border-bottom:0;}
+  .search-suggestion:hover{background:var(--cyan-dim);}
+  .search-suggestion .mini-phone{width:24px; height:32px; border-radius:5px; flex-shrink:0;}
+  .search-suggestion small{display:block; color:var(--muted); margin-top:2px;}
   .searchbox input{flex:1; background:none; border:none; outline:none; color:var(--text); font-size:14px; padding:0 10px;}
   .searchbox svg{flex-shrink:0; opacity:.55;}
   .head-icons{display:flex; align-items:center; gap:6px;}
   .icon-btn{position:relative; width:44px; height:44px; border-radius:10px; display:flex; align-items:center; justify-content:center; transition:.15s;}
   .icon-btn:hover{background:var(--cyan-dim);}
+  .member-btn{width:auto; padding:0 10px; gap:6px; font-size:12.5px; font-weight:700; color:var(--cyan-dark);}
+  .member-btn .member-name{max-width:86px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
   .badge{position:absolute; top:2px; right:2px; background:var(--orange); color:#fff; font-size:10px; font-weight:700; min-width:16px; height:16px; border-radius:8px; display:flex; align-items:center; justify-content:center; padding:0 4px;}
-  @media(max-width:768px){.searchbox{display:none;} .logo small{display:none;}}
+  @media(max-width:768px){.search-wrap{display:none;} .logo small{display:none;} .member-btn .member-name{display:none;}}
 
   .catnav{display:flex; gap:10px; overflow-x:auto; padding:12px 0 14px;}
   .chip{white-space:nowrap; padding:9px 18px; border-radius:999px; font-size:13.5px; font-weight:600; color:var(--cyan-dark); background:var(--cyan-dim); border:1px solid var(--border); transition:.15s; cursor:pointer;}
@@ -92,8 +103,6 @@
   .flash-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px;}
   .flash-title{display:flex; align-items:center; gap:10px; font-size:19px; font-weight:700;}
   .flash-title .bolt{color:var(--orange);}
-  .shuffle-btn{display:flex; align-items:center; gap:6px; background:#fff; border:1px solid var(--border); padding:7px 12px; border-radius:8px; font-size:12px; font-weight:700; color:var(--cyan-dark);}
-  .shuffle-btn:hover{border-color:var(--cyan);}
   .timer{display:flex; gap:6px; align-items:center; font-size:12px; color:var(--muted);}
   .timer .box{background:#fff; border:1px solid var(--border); border-radius:6px; padding:4px 8px; font-weight:700; color:var(--orange);}
 
@@ -216,6 +225,24 @@
   .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
 
   .hide{display:none !important;}
+  .auth-modal{background:var(--surface); border:1px solid var(--border); border-radius:18px; width:min(460px,100%); padding:26px; position:relative; max-height:90vh; overflow-y:auto;}
+  .auth-modal h2{font-size:22px; margin-bottom:6px;}
+  .auth-modal .intro{font-size:13px; color:var(--muted); margin-bottom:18px; line-height:1.5;}
+  .auth-tabs{display:flex; gap:8px; margin-bottom:18px;}
+  .auth-tabs button{flex:1; padding:9px; border-radius:8px; font-weight:700; color:var(--muted); background:var(--cyan-dim);}
+  .auth-tabs button.active{background:var(--cyan); color:#fff;}
+  .form-field{display:flex; flex-direction:column; gap:6px; margin-bottom:12px; font-size:12.5px; font-weight:700;}
+  .form-field input,.form-field textarea{border:1px solid var(--border); border-radius:9px; padding:11px 12px; font:inherit; font-weight:400; color:var(--text); background:#fff; resize:vertical;}
+  .form-field input:focus,.form-field textarea:focus{outline:2px solid var(--cyan-dim); border-color:var(--cyan);}
+  .auth-submit{width:100%; background:var(--cyan); color:#fff; font-weight:700; padding:12px; border-radius:9px; margin-top:4px;}
+  .member-profile{display:flex; flex-direction:column; gap:15px;}
+  .profile-card{border:1px solid var(--border); background:var(--cyan-dim); border-radius:12px; padding:14px;}
+  .profile-card strong,.order-card strong{display:block; margin-bottom:3px;}
+  .profile-card span,.order-card span{font-size:12px; color:var(--muted);}
+  .order-list{display:flex; flex-direction:column; gap:8px;}
+  .order-card{border:1px solid var(--border); border-radius:10px; padding:11px; font-size:13px;}
+  .auth-actions{display:flex; gap:10px;}
+  .auth-actions button{flex:1; border:1px solid var(--border); border-radius:9px; padding:10px; font-weight:700; color:var(--cyan-dark);}
 </style>
 </head>
 <body>
@@ -241,11 +268,18 @@
         <span class="mark">DP</span>
         <span>Duta Ponsel<small>PEKANBARU · SEJAK 2010</small></span>
       </a>
-      <div class="searchbox">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-        <input id="searchInput" type="text" placeholder="Cari iPhone, Samsung, Xiaomi, aksesoris...">
+      <div class="search-wrap">
+        <div class="searchbox">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" type="search" autocomplete="off" placeholder="Cari iPhone, Samsung, Xiaomi, aksesoris..." aria-label="Cari produk">
+        </div>
+        <div class="search-suggestions" id="searchSuggestions" role="listbox"></div>
       </div>
       <div class="head-icons">
+        <button class="icon-btn member-btn" id="memberButton" title="Masuk atau daftar member" onclick="openMemberModal()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+          <span class="member-name" id="memberButtonText">Masuk</span>
+        </button>
         <button class="icon-btn" title="Wishlist" onclick="openDrawer('wishlist')">
           <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>
           <span class="badge" id="wishCount">0</span>
@@ -271,7 +305,6 @@
       <div class="flash-title"><span class="signal"><i></i><i></i><i></i><i></i></span> Flash Sale Hari Ini</div>
       <div style="display:flex; align-items:center; gap:12px;">
         <div class="timer">Berakhir dalam <span class="box" id="tH">05</span>:<span class="box" id="tM">42</span>:<span class="box" id="tS">10</span></div>
-        <button class="shuffle-btn" onclick="renderFlash()">🎲 Acak Ulang</button>
       </div>
     </div>
     <div class="grid" id="flashGrid"></div>
@@ -379,6 +412,13 @@
     <button class="pmodal-close" onclick="closeModal()">✕</button>
     <div class="pmodal-left" id="pmodalLeft"></div>
     <div class="pmodal-right" id="pmodalRight"></div>
+  </div>
+</div>
+
+<div class="pmodal-overlay" id="memberModalOverlay" onclick="closeMemberModalBg(event)">
+  <div class="auth-modal">
+    <button class="pmodal-close" onclick="closeMemberModal()" aria-label="Tutup">×</button>
+    <div id="memberModalContent"></div>
   </div>
 </div>
 
@@ -501,8 +541,9 @@ const PRODUCTS = [
 ];
 
 let state = {
-  cat:"Semua", query:"", selected:{}, cart:[], wishlist:[]
+  cat:"Semua", query:"", selected:{}, cart:[], wishlist:[], member:null
 };
+try { state.member = JSON.parse(localStorage.getItem("dp_member") || "null"); } catch(e) { state.member = null; }
 PRODUCTS.forEach(p=>{ state.selected[p.id] = {colorIdx:0, storageIdx:0}; });
 
 const fmt = n => "Rp" + n.toLocaleString("id-ID");
@@ -546,9 +587,9 @@ document.getElementById("brandStrip").addEventListener("click", e=>{
 
 /* ============ HERO SLIDER ============ */
 const slides = [
-  {eyebrow:"Galaxy Unpacked 2026", title:"Galaxy S26 Ultra Resmi Hadir", desc:"Pre-order sekarang, gratis Galaxy Buds & cicilan 0% hingga 12 bulan.", cta:"Lihat Produk", hex:"#1428A0", emoji:"📱"},
-  {eyebrow:"Tukar Tambah", title:"Upgrade iPhone Lama Kamu", desc:"Trade-in HP lama, dapatkan potongan harga hingga Rp3.000.000.", cta:"Cek Estimasi", hex:"#8E8E93", emoji:"🔄"},
-  {eyebrow:"Promo Spesial Pekanbaru", title:"Gratis Ongkir se-Kota Pekanbaru", desc:"Belanja gadget kesayangan tanpa biaya kirim, khusus bulan ini.", cta:"Belanja Sekarang", hex:"#2F8FE8", emoji:"🚚"},
+  {eyebrow:"Galaxy Unpacked 2026", title:"Galaxy S26 Ultra Resmi Hadir", desc:"Pre-order sekarang, gratis Galaxy Buds & cicilan 0% hingga 12 bulan.", cta:"Lihat Produk", action:"product", query:"Galaxy S26 Ultra", hex:"#1428A0", emoji:"📱"},
+  {eyebrow:"Tukar Tambah", title:"Upgrade iPhone Lama Kamu", desc:"Trade-in HP lama, dapatkan potongan harga hingga Rp3.000.000.", cta:"Cek Estimasi", action:"tradein", hex:"#8E8E93", emoji:"🔄"},
+  {eyebrow:"Promo Spesial Pekanbaru", title:"Gratis Ongkir se-Kota Pekanbaru", desc:"Belanja gadget kesayangan tanpa biaya kirim, khusus bulan ini.", cta:"Belanja Sekarang", action:"shipping", hex:"#2F8FE8", emoji:"🚚"},
 ];
 let heroIdx = 0;
 function renderHero(){
@@ -558,7 +599,7 @@ function renderHero(){
         <div class="eyebrow">${s.eyebrow}</div>
         <h2>${s.title}</h2>
         <p>${s.desc}</p>
-        <a class="cta" href="#" onclick="return false;">${s.cta} →</a>
+        <button type="button" class="cta" onclick="handleHeroAction('${s.action}','${s.query||''}')">${s.cta} <span aria-hidden="true">&rarr;</span></button>
       </div>
       <div class="art" style="background:linear-gradient(135deg, ${s.hex}, ${shade(s.hex,-30)});">${s.emoji}</div>
     </div>
@@ -566,6 +607,20 @@ function renderHero(){
 }
 renderHero();
 setInterval(()=>{ heroIdx=(heroIdx+1)%slides.length; renderHero(); }, 5000);
+
+function handleHeroAction(action, query){
+  if(action==="product"){
+    state.cat = "Semua";
+    state.query = query;
+    document.getElementById("searchInput").value = query;
+    renderCatNav(); renderBrandStrip(); renderGrid(); hideSuggestions();
+    document.getElementById("productGrid").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  if(action==="tradein"){
+    window.open("https://wa.me/6281234567890?text=" + encodeURIComponent("Halo Duta Ponsel Pekanbaru, saya ingin cek estimasi tukar tambah HP saya."), "_blank", "noopener");
+  }
+  if(action==="shipping") document.querySelector(".storebar").scrollIntoView({behavior:"smooth", block:"center"});
+}
 
 /* ============ COUNTDOWN ============ */
 let secs = 5*3600+42*60+10;
@@ -623,33 +678,51 @@ function renderGrid(){
   document.getElementById("gridTitle").textContent = state.cat==="Semua" ? "Semua Produk" : state.cat;
 }
 
-/* ---- Flash sale: random selection across brands, reshuffles on demand ---- */
-function shuffleArr(arr){
-  const a = arr.slice();
-  for(let i=a.length-1;i>0;i--){
-    const j = Math.floor(Math.random()*(i+1));
-    [a[i],a[j]]=[a[j],a[i]];
+function hideSuggestions(){ document.getElementById("searchSuggestions").classList.remove("open"); }
+function renderSuggestions(){
+  const query = state.query.trim().toLowerCase();
+  const box = document.getElementById("searchSuggestions");
+  if(!query){ box.innerHTML=""; hideSuggestions(); return; }
+  const matches = PRODUCTS.filter(p=>p.name.toLowerCase().includes(query) || p.brand.toLowerCase().includes(query)).slice(0,5);
+  if(!matches.length){
+    box.innerHTML = `<div class="search-suggestion" aria-disabled="true">Produk tidak ditemukan</div>`;
+  } else {
+    box.innerHTML = matches.map(p=>`<button type="button" class="search-suggestion" onclick="selectSearchProduct(${p.id})" role="option">
+      <span class="mini-phone" style="background:linear-gradient(160deg,${p.colors[0].hex},${shade(p.colors[0].hex,-35)});"></span>
+      <span><strong>${p.name}</strong><small>${p.brand} · ${fmt(p.price)}</small></span>
+    </button>`).join("");
   }
-  return a;
+  box.classList.add("open");
 }
+function selectSearchProduct(id){
+  const product = PRODUCTS.find(p=>p.id===id);
+  state.cat="Semua"; state.query=product.name;
+  document.getElementById("searchInput").value=product.name;
+  renderCatNav(); renderBrandStrip(); renderGrid(); hideSuggestions(); openModal(id);
+}
+
+/* ---- Flash sale: pilihan tetap agar promo tidak berubah sendiri ---- */
+const FLASH_SALE_IDS = [1, 3, 8, 14];
+const FLASH_OLD_PRICES = {1:28999000, 3:29030000, 8:9799000, 14:9799000};
 function renderFlash(){
-  const picked = shuffleArr(PRODUCTS).slice(0,4);
-  const flashItems = picked.map(p=>{
-    const cur = currentPrice(p);
-    let syntheticOld = p.oldPrice;
-    if(!syntheticOld){
-      const disc = 0.10 + Math.random()*0.20; // 10%-30% off
-      syntheticOld = Math.round(cur/(1-disc)/1000)*1000;
-    }
-    return {...p, oldPrice: syntheticOld, badge:"Flash Sale"};
-  });
+  const flashItems = FLASH_SALE_IDS.map(id=>PRODUCTS.find(p=>p.id===id))
+    .filter(Boolean)
+    .map(p=>({...p, oldPrice:FLASH_OLD_PRICES[p.id] || p.oldPrice, badge:"Flash Sale"}));
   document.getElementById("flashGrid").innerHTML = flashItems.map(cardHTML).join("");
 }
 renderGrid(); renderFlash();
 
 document.getElementById("searchInput").addEventListener("input", e=>{
-  state.query = e.target.value; renderBrandStrip(); renderGrid();
+  state.query = e.target.value; renderBrandStrip(); renderGrid(); renderSuggestions();
 });
+document.getElementById("searchInput").addEventListener("keydown", e=>{
+  if(e.key==="Enter"){
+    const first = PRODUCTS.find(p=>p.name.toLowerCase().includes(state.query.toLowerCase()) || p.brand.toLowerCase().includes(state.query.toLowerCase()));
+    if(first){ e.preventDefault(); selectSearchProduct(first.id); }
+  }
+  if(e.key==="Escape") hideSuggestions();
+});
+document.addEventListener("click", e=>{ if(!e.target.closest(".search-wrap")) hideSuggestions(); });
 
 /* ============ WISHLIST ============ */
 function toggleWish(id){
@@ -736,7 +809,7 @@ function renderCartDrawer(){
   }).join("");
   document.getElementById("cartFoot").innerHTML = `
     <div class="subtotal-row"><span>Subtotal</span><span class="amt">${fmt(total)}</span></div>
-    <a class="checkout-btn" target="_blank" href="${waCheckoutLink(total)}">Checkout via WhatsApp</a>`;
+    <button class="checkout-btn" type="button" onclick="startCheckout(${total})">Checkout via WhatsApp</button>`;
 }
 function waCheckoutLink(total){
   let lines = state.cart.map(c=>{
@@ -751,6 +824,85 @@ function updateCounts(){
   document.getElementById("cartCount").textContent = state.cart.reduce((a,c)=>a+c.qty,0);
   document.getElementById("wishCount").textContent = state.wishlist.length;
 }
+
+function startCheckout(total){
+  if(!state.member){
+    showToast("Silakan masuk atau daftar member sebelum checkout.");
+    openMemberModal();
+    return;
+  }
+  const orders = getOrders();
+  orders.unshift({
+    id:"DP-"+Date.now().toString().slice(-8), date:new Date().toLocaleDateString("id-ID"),
+    total, items:state.cart.map(c=>({id:c.id, colorIdx:c.colorIdx, storageIdx:c.storageIdx, qty:c.qty}))
+  });
+  localStorage.setItem("dp_orders_"+state.member.email, JSON.stringify(orders));
+  window.open(waCheckoutLink(total), "_blank", "noopener");
+  showToast("Pesanan disimpan di riwayat member.");
+}
+
+/* ============ MEMBER (penyimpanan lokal browser) ============ */
+function getOrders(){
+  if(!state.member) return [];
+  try { return JSON.parse(localStorage.getItem("dp_orders_"+state.member.email) || "[]"); }
+  catch(e) { return []; }
+}
+function updateMemberButton(){
+  document.getElementById("memberButtonText").textContent = state.member ? state.member.name.split(" ")[0] : "Masuk";
+  document.getElementById("memberButton").title = state.member ? "Profil member" : "Masuk atau daftar member";
+}
+function openMemberModal(mode="login"){
+  document.getElementById("memberModalOverlay").classList.add("open");
+  if(state.member) renderMemberProfile(); else renderMemberAuth(mode);
+}
+function closeMemberModal(){ document.getElementById("memberModalOverlay").classList.remove("open"); }
+function closeMemberModalBg(e){ if(e.target.id==="memberModalOverlay") closeMemberModal(); }
+function renderMemberAuth(mode){
+  const isRegister = mode==="register";
+  document.getElementById("memberModalContent").innerHTML = `
+    <h2>${isRegister ? "Daftar Member" : "Masuk Member"}</h2>
+    <p class="intro">${isRegister ? "Simpan profil, alamat, dan riwayat pesanan pada perangkat ini." : "Masukkan email yang sebelumnya didaftarkan pada perangkat ini."}</p>
+    <div class="auth-tabs"><button class="${!isRegister?'active':''}" onclick="renderMemberAuth('login')">Masuk</button><button class="${isRegister?'active':''}" onclick="renderMemberAuth('register')">Daftar</button></div>
+    <form onsubmit="submitMemberAuth(event,'${isRegister?'register':'login'}')">
+      ${isRegister ? `<label class="form-field">Nama lengkap<input id="memberNameInput" required maxlength="80" placeholder="Nama Anda"></label>` : ""}
+      <label class="form-field">Email<input id="memberEmailInput" type="email" required placeholder="nama@email.com"></label>
+      ${isRegister ? `<label class="form-field">Nomor WhatsApp<input id="memberPhoneInput" type="tel" required placeholder="08xxxxxxxxxx"></label><label class="form-field">Alamat pengiriman<textarea id="memberAddressInput" rows="3" required placeholder="Alamat lengkap, kecamatan, kota, kode pos"></textarea></label>` : ""}
+      <button class="auth-submit" type="submit">${isRegister ? "Buat Akun Member" : "Masuk"}</button>
+    </form>`;
+}
+function submitMemberAuth(event, mode){
+  event.preventDefault();
+  const email=document.getElementById("memberEmailInput").value.trim().toLowerCase();
+  if(mode==="login"){
+    let stored; try { stored=JSON.parse(localStorage.getItem("dp_member_"+email)||"null"); } catch(e) { stored=null; }
+    if(!stored){ showToast("Email belum terdaftar di perangkat ini."); return; }
+    state.member=stored;
+    localStorage.setItem("dp_member", JSON.stringify(state.member));
+    updateMemberButton(); renderMemberProfile(); showToast("Berhasil masuk sebagai member.");
+    return;
+  }
+  const member={name:document.getElementById("memberNameInput").value.trim(), email, phone:document.getElementById("memberPhoneInput").value.trim(), address:document.getElementById("memberAddressInput").value.trim()};
+  localStorage.setItem("dp_member_"+email, JSON.stringify(member));
+  localStorage.setItem("dp_member", JSON.stringify(member));
+  state.member=member; updateMemberButton(); renderMemberProfile(); showToast("Akun member berhasil dibuat.");
+}
+function renderMemberProfile(){
+  const orders=getOrders();
+  document.getElementById("memberModalContent").innerHTML = `
+    <h2>Profil Member</h2><p class="intro">Data ini tersimpan di browser perangkat ini.</p>
+    <div class="member-profile">
+      <div class="profile-card"><strong>${state.member.name}</strong><span>${state.member.email}<br>${state.member.phone}</span></div>
+      <form onsubmit="saveMemberProfile(event)"><label class="form-field">Alamat pengiriman<textarea id="memberAddressEdit" rows="3" required>${state.member.address}</textarea></label><button class="auth-submit" type="submit">Simpan Alamat</button></form>
+      <div><strong>Riwayat Pesanan</strong><div class="order-list" style="margin-top:8px;">${orders.length ? orders.map(o=>`<div class="order-card"><strong>${o.id} · ${fmt(o.total)}</strong><span>${o.date} · ${o.items.reduce((n,i)=>n+i.qty,0)} produk · Menunggu konfirmasi WhatsApp</span></div>`).join("") : `<div class="order-card"><span>Belum ada riwayat pesanan.</span></div>`}</div></div>
+      <div class="auth-actions"><button type="button" onclick="logoutMember()">Keluar</button><button type="button" onclick="closeMemberModal()">Selesai</button></div>
+    </div>`;
+}
+function saveMemberProfile(event){
+  event.preventDefault(); state.member.address=document.getElementById("memberAddressEdit").value.trim();
+  localStorage.setItem("dp_member", JSON.stringify(state.member)); localStorage.setItem("dp_member_"+state.member.email, JSON.stringify(state.member));
+  showToast("Alamat pengiriman disimpan."); renderMemberProfile();
+}
+function logoutMember(){ state.member=null; localStorage.removeItem("dp_member"); updateMemberButton(); closeMemberModal(); showToast("Anda sudah keluar dari member."); }
 
 /* ============ DRAWERS ============ */
 function openDrawer(type){
@@ -834,6 +986,7 @@ function showToast(msg){
 }
 
 updateCounts();
+updateMemberButton();
 </script>
 </body>
 </html>
